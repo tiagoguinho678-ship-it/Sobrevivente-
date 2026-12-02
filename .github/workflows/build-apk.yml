@@ -13,7 +13,7 @@ jobs:
       - name: Baixar projeto
         uses: actions/checkout@v4
 
-      - name: Configurar Java 17
+      - name: Configurar Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -24,13 +24,21 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Compilar APK
+      - name: Extrair projeto
+        run: |
+          ZIP_FILE=$(find . -maxdepth 1 -iname '*.zip' -print -quit)
+          test -n "$ZIP_FILE"
+          mkdir projeto
+          unzip -q "$ZIP_FILE" -d projeto
+
+      - name: Compilar jogo
+        working-directory: projeto/sobrevivente
         run: gradle assembleDebug
 
       - name: Disponibilizar APK
         uses: actions/upload-artifact@v4
         with:
           name: Sobrevivente-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: projeto/sobrevivente/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           
